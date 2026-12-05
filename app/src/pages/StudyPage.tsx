@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 
 import { Button, WordCard } from '@my-app/ui-library'
@@ -104,6 +105,7 @@ export const StudyPage = () => {
       <p>Осталось карточек: {queue.length}</p>
 
       <WordCard
+        key={currentWord.id}
         word={currentWord.word}
         translation={currentWord.translation}
         context={currentWord.context}

@@ -1,3 +1,4 @@
+
 import { describe, test, expect, beforeEach } from '@jest/globals'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
@@ -34,6 +35,35 @@ describe('StudyPage', () => {
 
     expect(screen.getByText('яблоко')).toBeTruthy()
     expect(screen.getByText('Я ем яблоко каждый день.')).toBeTruthy()
+  })
+
+  test('сбрасывает переворот карточки при переходе к следующему слову', () => {
+    render(
+      <MemoryRouter>
+        <StudyPage />
+      </MemoryRouter>
+    )
+
+    // Переворачиваем первую карточку
+    fireEvent.click(screen.getByRole('button', {
+      name: /apple/i
+    }))
+
+    // Убеждаемся, что перевод появился
+    expect(screen.getByText('яблоко')).toBeTruthy()
+
+    // Переходим к следующему слову
+    fireEvent.click(screen.getByRole('button', {
+      name: 'Выучил'
+    }))
+
+    // Следующая карточка должна открыться лицевой стороной
+    expect(screen.getByText('book')).toBeTruthy()
+    expect(screen.getByText('I read an interesting book.')).toBeTruthy()
+
+    // Перевод предыдущей карточки больше не отображается
+    expect(screen.queryByText('яблоко')).toBeNull()
+    expect(screen.queryByText('Я ем яблоко каждый день.')).toBeNull()
   })
 
   test('переходит к следующему слову после нажатия «Выучил»', () => {
