@@ -16,48 +16,41 @@ export const WordCard: React.FC<WordCardProps> = ({
   const [isFlipped, setIsFlipped] = useState(false)
 
   const handleFlip = () => {
-    setIsFlipped(!isFlipped)
+    setIsFlipped((previousValue) => !previousValue)
   }
 
   return (
     <button
       type="button"
       onClick={handleFlip}
-      style={{
-        width: '100%',
-        maxWidth: '500px',
-        minHeight: '220px',
-        padding: '30px',
-        border: '2px solid #c71585',
-        borderRadius: '12px',
-        backgroundColor: '#fff',
-        color: '#222',
-        cursor: 'pointer',
-        textAlign: 'center',
-        fontSize: '16px'
-      }}
+      className={`word-card ${isFlipped ? 'word-card-flipped' : ''}`}
+      aria-label={
+        isFlipped
+          ? 'Показан перевод. Нажмите, чтобы вернуться к слову'
+          : 'Показано слово. Нажмите, чтобы увидеть перевод'
+      }
     >
-      {isFlipped ? (
-        <>
-          <h2 style={{ color: '#222', fontSize: '32px' }}>
-            {translation}
-          </h2>
-          <p style={{ color: '#444', fontSize: '18px' }}>
-            {contextTranslation}
-          </p>
-          <small>Нажми, чтобы вернуться к слову</small>
-        </>
-      ) : (
-        <>
-          <h2 style={{ color: '#222', fontSize: '32px' }}>
-            {word}
-          </h2>
-          <p style={{ color: '#444', fontSize: '18px' }}>
-            {context}
-          </p>
-          <small>Нажми, чтобы увидеть перевод</small>
-        </>
-      )}
+      <span className="word-card-label">
+        {isFlipped ? 'ПЕРЕВОД' : 'НОВОЕ СЛОВО'}
+      </span>
+
+      <span className="word-card-word">
+        {isFlipped ? translation : word}
+      </span>
+
+      <span className="word-card-divider">
+        ✿ ───────── ❀ ───────── ✿
+      </span>
+
+      <span className="word-card-context">
+        {isFlipped ? contextTranslation : context}
+      </span>
+
+      <span className="word-card-hint">
+        {isFlipped
+          ? 'Нажми, чтобы вернуться к слову'
+          : 'Нажми, чтобы увидеть перевод'}
+      </span>
     </button>
   )
 }

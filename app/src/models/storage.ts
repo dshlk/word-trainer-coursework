@@ -2,6 +2,9 @@ import type { Word } from './Word'
 
 const STORAGE_KEY = 'word-trainer-words'
 
+const getUserStorageKey = (userId: string) =>
+  `word-trainer-words-${userId}`
+
 const isWord = (value: unknown): value is Word => {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -22,21 +25,47 @@ const isWord = (value: unknown): value is Word => {
   )
 }
 
-export const loadWords = (initialWords: Word[]): Word[] => {
-  try {
-    const savedWords = localStorage.getItem(STORAGE_KEY)
+const parseWords = (data: string | null): Word[] | null => {
+  if (!data) {
+    return null
+  }
 
-    if (savedWords === null) {
-      return initialWords
+  try {
+    const parsed: unknown = JSON.parse(data)
+
+    if (Array.isArray(parsed) && parsed.every(isWord)) {
+      return parsed
     }
 
-    const parsedWords: unknown = JSON.parse(savedWords)
+    return null
+  } catch {
+    return null
+  }
+}
 
-    if (
-      Array.isArray(parsedWords) &&
-      parsedWords.every(isWord)
-    ) {
-      return parsedWords
+export const loadWords = (
+  initialWords: Word[],
+  userId?: string
+): Word[] => {
+  try {
+    if (!userId) {
+      return parseWords(localStorage.getItem(STORAGE_KEY)) ?? initialWords
+    }
+
+    const userKey = getUserStorageKey(userId)
+    const userWords = parseWords(localStorage.getItem(userKey))
+
+    if (userWords !== null) {
+      return userWords
+    }
+
+    const oldWords = parseWords(localStorage.getItem(STORAGE_KEY))
+
+    if (oldWords !== null) {
+      localStorage.setItem(userKey, JSON.stringify(oldWords))
+      localStorage.removeItem(STORAGE_KEY)
+
+      return oldWords
     }
 
     return initialWords
@@ -45,10 +74,33 @@ export const loadWords = (initialWords: Word[]): Word[] => {
   }
 }
 
-export const saveWords = (words: Word[]): void => {
+export const saveWords = (
+  words: Word[],
+  userId?: string
+): void => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(words))
+    const key = userId ? getUserStorageKey(userId) : STORAGE_KEY
+
+    localStorage.setItem(key, JSON.stringify(words))
   } catch {
     // Если браузер не разрешает сохранение, приложение продолжит работу.
   }
+}
+
+export const resetUserProgress = (userId: string): void => {
+  const userKey = getUserStorageKey(userId)
+
+  const words = parseWords(localStorage.getItem(userKey))
+
+  if (words === null) {
+    return
+  }
+
+  const resetWords = words.map((word) => ({
+    ...word,
+    level: 'new' as const,
+    nextReview: Date.now()
+  }))
+
+  localStorage.setItem(userKey, JSON.stringify(resetWords))
 }

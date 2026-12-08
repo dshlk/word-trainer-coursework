@@ -3,44 +3,19 @@ import { useState } from 'react'
 import { Button, WordCard } from '@my-app/ui-library'
 import { Link } from 'react-router-dom'
 
+import { initialWords } from '../models/initialWords'
 import { scheduleNextReview } from '../models/scheduler'
 import { loadWords, saveWords } from '../models/storage'
 
 import type { Word } from '../models/Word'
 
-const initialWords: Word[] = [
-  {
-    id: '1',
-    word: 'apple',
-    translation: 'яблоко',
-    context: 'I eat an apple every day.',
-    contextTranslation: 'Я ем яблоко каждый день.',
-    level: 'new',
-    nextReview: Date.now()
-  },
-  {
-    id: '2',
-    word: 'book',
-    translation: 'книга',
-    context: 'I read an interesting book.',
-    contextTranslation: 'Я читаю интересную книгу.',
-    level: 'new',
-    nextReview: Date.now()
-  },
-  {
-    id: '3',
-    word: 'beautiful',
-    translation: 'красивый',
-    context: 'This is a beautiful city.',
-    contextTranslation: 'Это красивый город.',
-    level: 'new',
-    nextReview: Date.now()
-  }
-]
+interface StudyPageProps {
+  userId?: string
+}
 
-export const StudyPage = () => {
+export const StudyPage = ({ userId }: StudyPageProps) => {
   const [words, setWords] = useState<Word[]>(() =>
-    loadWords(initialWords)
+    loadWords(initialWords, userId)
   )
 
   const [queue, setQueue] = useState<string[]>(() =>
@@ -65,7 +40,7 @@ export const StudyPage = () => {
     )
 
     setWords(updatedWords)
-    saveWords(updatedWords)
+    saveWords(updatedWords, userId)
 
     const remainingQueue = queue.slice(1)
 
@@ -84,52 +59,115 @@ export const StudyPage = () => {
     }
   }
 
+  if (!userId) {
+    return (
+      <main className="study-page">
+        <section className="study-complete">
+          <h1>Сначала войди в аккаунт</h1>
+          <p className="study-description">
+            Чтобы сохранять личный прогресс обучения, необходимо войти
+            или создать аккаунт.
+          </p>
+          <Link to="/auth" className="study-home-link">
+            <Button>Войти или зарегистрироваться</Button>
+          </Link>
+        </section>
+      </main>
+    )
+  }
+
   if (!currentWord) {
     return (
-      <div style={{ textAlign: 'center', marginTop: '50px' }}>
-        <h1>Вы повторили все слова!</h1>
-        <p>Отличная работа! На сегодня обучение завершено.</p>
+      <main className="study-page">
+        <section className="study-complete">
+          <span className="study-decoration">❀</span>
 
-        <Link to="/">
-          Вернуться на главную
-        </Link>
-      </div>
+          <p className="study-eyebrow">A LITTLE STEP FORWARD</p>
+
+          <h1>Ты большой молодец!</h1>
+
+          <div className="study-divider">
+            ✿ ───── ❀ ───── ✿
+          </div>
+
+          <p className="study-description">
+            Ты повторил все слова, которые были запланированы на сегодня.
+            Отличная работа! Самое время немного отдохнуть.
+          </p>
+
+          <Link to="/" className="study-home-link">
+            <Button>Вернуться на главную</Button>
+          </Link>
+        </section>
+      </main>
     )
   }
 
   return (
-    <div style={{ textAlign: 'center', marginTop: '50px', padding: '20px' }}>
-      <h1>Изучение слов</h1>
+    <main className="study-page">
+      <section className="study-header">
+        <p className="study-eyebrow">YOUR LANGUAGE JOURNEY</p>
 
-      <p>Осталось карточек: {queue.length}</p>
+        <h1>Время учить новые слова</h1>
 
-      <WordCard
-        key={currentWord.id}
-        word={currentWord.word}
-        translation={currentWord.translation}
-        context={currentWord.context}
-        contextTranslation={currentWord.contextTranslation}
-      />
+        <p className="study-description">
+          Не торопись, вспоминай и постепенно пополняй свой словарный запас.
+        </p>
+      </section>
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: '15px',
-          marginTop: '25px'
-        }}
-      >
-        <Button
-          variant="secondary"
-          onClick={() => handleReview('hard')}
-        >
-          Трудно
-        </Button>
+      <section className="study-panel">
+        <div className="study-progress">
+          <span>Твой сегодняшний урок</span>
 
-        <Button onClick={() => handleReview('learned')}>
-          Выучил
-        </Button>
-      </div>
-    </div>
+          <span className="study-counter">
+            Осталось: {queue.length}
+          </span>
+        </div>
+
+        <div className="study-progress-track">
+          <div
+            className="study-progress-fill"
+            style={{
+              width: `${Math.max(
+                0,
+                ((words.length - queue.length) / Math.max(words.length, 1)) * 100
+              )}%`
+            }}
+          />
+        </div>
+
+        <div className="study-card-wrapper">
+          <WordCard
+            key={currentWord.id}
+            word={currentWord.word}
+            translation={currentWord.translation}
+            context={currentWord.context}
+            contextTranslation={currentWord.contextTranslation}
+          />
+        </div>
+
+        <p className="study-question">
+          Насколько хорошо ты запомнил это слово?
+        </p>
+
+        <div className="study-actions">
+          <Button
+            variant="secondary"
+            onClick={() => handleReview('hard')}
+          >
+            Нужно повторить
+          </Button>
+
+          <Button onClick={() => handleReview('learned')}>
+            Я запомнил!
+          </Button>
+        </div>
+
+        <p className="study-hint">
+          Если слово пока даётся сложно — ничего страшного.
+          Оно обязательно встретится тебе снова.
+        </p>
+      </section>
+    </main>
   )
 }
