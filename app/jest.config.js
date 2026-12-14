@@ -7,7 +7,7 @@ export default {
         esModuleInterop: true,
         verbatimModuleSyntax: false,
         allowJs: true,
-        types: ['node', 'jest']
+        types: ['node', 'jest', '@testing-library/jest-dom']
       } 
     }],
   },
